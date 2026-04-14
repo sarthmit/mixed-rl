@@ -7,6 +7,13 @@ description: All available prime-rl entrypoints — what they do, how to launch 
 
 All entrypoints are run via `uv run <command>` and accept TOML configs via `@ path/to/config.toml` with CLI overrides. See the `config` skill for config system details.
 
+> **Lustre/NFS clusters (e.g. Mila):** always source `scripts/setup_node.sh` before running on a compute node. The `transformers` dev version fails on Lustre due to stale metadata caches. The script creates a node-local venv and sets `VIRTUAL_ENV`:
+> ```bash
+> source scripts/setup_node.sh
+> uv run --frozen --active rl @ examples/reverse_text/rl.toml
+> ```
+> Add `--frozen --active` to every `uv run` call on these clusters.
+
 ## `rl` — RL training
 
 Orchestrates the complete RL loop: launches inference server, orchestrator, and trainer as subprocesses.

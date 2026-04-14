@@ -59,6 +59,21 @@ Verify the install:
 uv run python -c 'import deep_ep; print(deep_ep.__file__)'
 ```
 
+## Lustre / NFS clusters (e.g. Mila)
+
+The `transformers` dev version used by prime-rl calls `define_import_structure()` at import time, which opens every `.py` file in the models directory. On Lustre/NFS this triggers intermittent `FileNotFoundError` due to stale metadata caches.
+
+**Fix:** install a node-local venv on ext4 (`/tmp` or `$SLURM_TMPDIR`) instead of running from the Lustre-backed `.venv`:
+
+```bash
+source scripts/setup_node.sh   # creates/updates local venv, exports VIRTUAL_ENV
+uv run --frozen --active rl @ examples/reverse_text/rl.toml
+```
+
+`setup_node.sh` uses `$SLURM_TMPDIR` for batch jobs and `/tmp` for interactive sessions. It skips the rebuild if `uv.lock` hasn't changed (uses a hash marker file).
+
+The base `.venv` on Lustre is still used for login-node tasks (config validation, dry-runs, `uv sync`). Only processes that actually import `transformers` need the local venv.
+
 ## Dev dependencies
 
 ```bash

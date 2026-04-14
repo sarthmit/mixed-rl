@@ -1,0 +1,39 @@
+max_steps = 200
+seq_len = 16384
+max_async_level = 2
+
+[model]
+name = "Qwen/Qwen3-4B-Instruct-2507"
+
+[wandb]
+project = "reasoning-gym-4b"
+name = "reasoning-gym-4b"
+
+[orchestrator]
+batch_size = 64
+rollouts_per_example = 8
+
+[orchestrator.train.sampling]
+temperature = 1.0
+max_completion_tokens = 8192
+extra_body = {chat_template_kwargs = {enable_thinking = false}}
+
+[[orchestrator.train.env]]
+id = "reasoning-gym-env"
+args = {gym = "countdown", num_train_examples = 10000, num_eval_examples = 50}
+
+[deployment]
+gpus_per_node = 4
+num_train_gpus = 2
+num_infer_gpus = 2
+
+[trainer.optim]
+lr = 3e-6
+
+[trainer.model.ac]
+freq = 1
+
+[ckpt]
+
+[inference.model]
+max_model_len = 16384

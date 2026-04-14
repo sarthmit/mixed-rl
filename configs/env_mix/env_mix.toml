@@ -1,9 +1,10 @@
 max_steps = 300
 seq_len = 8192
+max_async_level = 3
 
 [deployment]
-num_train_gpus = 4
-num_infer_gpus = 4
+num_train_gpus = 1
+num_infer_gpus = 3
 
 [wandb]
 project = "env-mix-debug"
@@ -13,13 +14,18 @@ name = "env-mix"
 name = "Qwen/Qwen3-4B-Instruct-2507"
 
 [orchestrator]
-batch_size = 512
-rollouts_per_example = 16
+batch_size = 64
+rollouts_per_example = 8
+
+[orchestrator.train.sampling]
+temperature = 1.0
+max_completion_tokens = 8192
+extra_body = {chat_template_kwargs = {enable_thinking = false}}
 
 [[orchestrator.env]]
 id = "math-env"
 name = "math"
-args = { min_avg_reward = 0.1, rubric_max_workers = 128 }
+args = { min_avg_reward = 0.1, rubric_max_workers = 128, python_tool = false }
 
 [[orchestrator.env]]
 id = "code-env"
@@ -36,16 +42,15 @@ id = "logic-env"
 name = "logic"
 args = { min_avg_reward = 0.1 }
 
-[[orchestrator.env]]
-id = "math-env"
-name = "math-python"
-args = { min_avg_reward = 0.1, sandbox_client_max_workers = 128, sandbox_timeout_minutes = 10, sandbox_memory_gb = 1, sandbox_disk_size_gb = 1, pip_install_packages = "numpy sympy", python_tool = true, rubric_max_workers = 128 }
-
 [trainer]
+
+[trainer.model.lora]
+rank = 32
+alpha = 32.0
 
 [inference]
 api_server_count = 8
-gpu_memory_utilization = 0.8
+gpu_memory_utilization = 0.9
 
 [inference.model]
 tool_call_parser = "hermes"
